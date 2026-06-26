@@ -1,43 +1,43 @@
+
 class Paciente {
     constructor(nombre, edad, examen, turno) {
         this.nombre = nombre
         this.edad = edad
         this.examen = examen
         this.id = turno
-        this.next = null
+        this.next = null;
+        this.prev = null
     }
 }
 
-class Queue {
+class DoublyLinkedList {
     constructor() {
-        this.frente = null;
-        this.final = null
+        this.head = null
+        this.tail = null
         this.length = 0
     }
 
-    peek() {
-        return this.frente
-    }
-
-    enqueue(nombre, edad, examen, turno) {
+    append(nombre, edad, examen, turno) {
 
         const newNode = new Paciente(nombre, edad, examen, turno)
 
         if (this.length == 0) {
-            this.frente = newNode
-            this.final = newNode
+            this.head = newNode
+            this.tail = newNode
 
         } else {
-            this.final.next = newNode
-            this.final = newNode
+            newNode.prev = this.tail;
+            this.tail.next = newNode;
+            this.tail = newNode;
         }
-        this.length++
-        return this
+
+        this.length++;
+        return this;
     }
 
     data() {
 
-        let nod = this.frente
+        let nod = this.head
         let html = ``
 
         while (nod != null) {
@@ -62,11 +62,19 @@ class Queue {
 
         tablaColaEspera.innerHTML = html
     }
+    eliminarInicio() {
 
-    dequeue() {
+        let eliminado = this.head
 
-        let eliminado = this.frente
-        this.frente = this.frente.next
+        if (this.length == 1) {
+            this.head = null
+            this.tail = null
+
+        } else {
+            this.head = this.head.next
+            this.head.prev = null
+        }
+
         this.length--
         this.data()
         return eliminado
@@ -74,53 +82,112 @@ class Queue {
 
     getSegundoPaciente() {
 
-        if (this.length == 0) {
-            return "No hay pacientes aún"
-        }
-
-        if (this.length == 1) {
-            return "Este es el ultimo pacidente"
-        }
-
-        return this.frente.next
+        return this.head.next
     }
 
     eliminarPaciente(id) {
 
-        if (this.length == 1) {
-            this.dequeue()
+        if (this.length == 1 && this.head.id == id) {
+            this.length = 0
+            this.head = null
+            this.tail = null
+            tablaColaEspera.innerHTML = ""
+            mensaje.classList.remove("d-none")
+
+        } else if (this.head.id == id) {
+            let siguiente = this.head.next
+            siguiente.prev = null
+            this.head = siguiente
+            this.length--
+            this.data()
+
+        } else if (this.tail.id == id) {
+            let anterior = this.tail.prev
+            anterior.next = null
+            this.tail = anterior
+            this.length--
+            this.data()
+
+        } else {
+            let inicio = this.head
+
+            while (inicio.id != id) {
+                inicio = inicio.next
+            }
+
+            let anterior = inicio.prev
+            let siguiente = inicio.next
+            anterior.next = siguiente
+            siguiente.prev = anterior
+            this.length--
+            this.data()
         }
 
-        const firstPointer = this.getThenIndex(id - 1)
-        console.log(firstPointer)
-
-        const holdingPointer = firstPointer.next.next
-
-        console.log(holdingPointer)
-
-        firstPointer.next = holdingPointer
-        this.length--
-        actualizarTurno()
-        this.data()
-        return this
-
+        contadorEspera.textContent = `${this.length} en espera`
     }
-
-    getThenIndex(id) {
-        let counter = 0
-        let currentNode = this.frente;
-
-
-
-        while (currentNode.id != id) {
-            currentNode = currentNode.next
-        }
-        return currentNode
-    }
-
 }
 
-const myQueue = new Queue()
+class dataHistorial {
+    constructor(id, nombre, examen) {
+        this.id = id
+        this.nombre = nombre
+        this.examen = examen
+        this.next = null
+    }
+}
+
+class Stack {
+    constructor() {
+        this.top = null;
+        this.bottom = null
+        this.length = 0
+    }
+
+    renderizarHistorial() {
+
+        let nod = this.top
+        let html = ``
+
+        while (nod != null) {
+
+            html += `
+      <tr>
+        <td class="ps-4 fw-bold text-secondary">T-0${nod.id}</td>
+        <td>${nod.nombre}</td>
+        <td class="text-muted">${nod.examen}</td>
+        <td class="text-end pe-4">
+          <span class="badge bg-success bg-opacity-10 text-success">
+            <i class="fa-solid fa-check me-1"></i>Atendido
+          </span>
+        </td>
+    </tr>
+        `
+            nod = nod.next
+        }
+
+        tablaHistorial.innerHTML = html
+    }
+
+    push(id, nombre, examen) {
+        const newNode = new dataHistorial(id, nombre, examen)
+
+        if (this.length == 0) {
+            this.top = newNode
+            this.bottom = newNode
+
+        } else {
+            const holdingPointer = this.top
+            this.top = newNode
+            this.top.next = holdingPointer
+        }
+        this.length++
+        this.renderizarHistorial()
+        return this
+    }
+}
+
+const myDoublyLinkedList = new DoublyLinkedList()
+const stack = new Stack()
 
 const formRegistroPaciente = document.querySelector("#formRegistroPaciente")
 const nombre = document.querySelector('#nombre')
@@ -150,16 +217,16 @@ formRegistroPaciente.addEventListener("submit", (event) => {
     if (nombre.value.trim() != "" && edad.value.trim() != "" && tipoExamen.value != "") {
         mensajeTabla.classList.add("d-none")
         turno++
-        myQueue.enqueue(nombre.value, edad.value, tipoExamen.value, turno)
-        contadorEspera.textContent = `${myQueue.length} en espera`
-        myQueue.data()
+        myDoublyLinkedList.append(nombre.value, edad.value, tipoExamen.value, turno)
+        contadorEspera.textContent = `${myDoublyLinkedList.length} en espera`
+        myDoublyLinkedList.data()
     }
 
     formRegistroPaciente.reset()
 })
 btnLlamarSiguiente.addEventListener('click', () => {
 
-    if (myQueue.length == 0) {
+    if (myDoublyLinkedList.length == 0) {
 
         txtTurnoActual.textContent = `---`
         txtNombreActual.textContent = "---"
@@ -171,7 +238,7 @@ btnLlamarSiguiente.addEventListener('click', () => {
 
     }
 
-    if (myQueue.length == 1) {
+    if (myDoublyLinkedList.length == 1) {
         txtProximoPaciente.classList.add("d-none")
         listaVacia.classList.remove("d-none")
         listaVacia.textContent = "---"
@@ -182,19 +249,19 @@ btnLlamarSiguiente.addEventListener('click', () => {
 
         txtProximoPaciente.classList.remove("d-none")
         listaVacia.classList.add("d-none")
-        let siguiente = myQueue.getSegundoPaciente()
+        let siguiente = myDoublyLinkedList.getSegundoPaciente()
 
         txtTurnoProximo.textContent = `T-0${siguiente.id}`
         txtNombreProximo.textContent = siguiente.nombre
     }
 
-    let valor = myQueue.dequeue()
+    let valor = myDoublyLinkedList.eliminarInicio()
 
     txtTurnoActual.textContent = `T-0${valor.id}`
     txtNombreActual.textContent = valor.nombre
     txtExamenActual.textContent = valor.examen
     txtEdadActual.textContent = `Edad: ${valor.edad} años`
-    contadorEspera.textContent = `${myQueue.length} en espera`
+    contadorEspera.textContent = `${myDoublyLinkedList.length} en espera`
 
     const texto = `Turno del paciente ${valor.nombre}`;
     const mensaje = new SpeechSynthesisUtterance(texto);
@@ -203,33 +270,15 @@ btnLlamarSiguiente.addEventListener('click', () => {
     mensaje.pitch = 1;
     window.speechSynthesis.speak(mensaje);
 
-
-    renderizarHistorial(valor)
+    stack.push(valor.id, valor.nombre, valor.examen)
     atendidos.classList.add("d-none")
 
 });
-
-
-const renderizarHistorial = (valor) => {
-    const html = `
-      <tr>
-        <td class="ps-4 fw-bold text-secondary">T-0${valor.id}</td>
-        <td>${valor.nombre}</td>
-        <td class="text-muted">${valor.examen}</td>
-        <td class="text-end pe-4">
-          <span class="badge bg-success bg-opacity-10 text-success">
-            <i class="fa-solid fa-check me-1"></i>Atendido
-          </span>
-        </td>
-    </tr>
-    `;
-    tablaHistorial.insertAdjacentHTML('beforeend', html);
-}
 
 tablaColaEspera.addEventListener("click", (event) => {
 
     if (event.target.classList.contains("btn-cancelar-turno")) {
         console.log(event.target.getAttribute("data-turno"))
-        myQueue.eliminarPaciente(event.target.getAttribute("data-turno"))
+        myDoublyLinkedList.eliminarPaciente(event.target.getAttribute("data-turno"))
     }
 })
