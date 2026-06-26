@@ -1,0 +1,91 @@
+   :root {
+       --clinical-blue: #0f4c81;
+       --clinical-light: #f0f4f8;
+       --clinical-accent: #2a9d8f;
+       --text-dark: #2d3748;
+   }
+
+   body {
+       font-family: 'Inter', sans-serif;
+       background-color: #f8f9fa;
+       color: var(--text-dark);
+   }
+
+   .navbar-clinical {
+       background-color: var(--clinical-blue);
+       box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+   }
+
+   .card-custom {
+       border: none;
+       border-radius: 12px;
+       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+       background: #ffffff;
+       margin-bottom: 20px;
+   }
+
+   .card-header-custom {
+       background-color: #ffffff;
+       border-bottom: 1px solid #edf2f7;
+       padding: 1.25rem;
+       font-weight: 600;
+       color: var(--clinical-blue);
+   }
+
+   .current-patient-panel {
+       background: linear-gradient(135deg, #0f4c81 0%, #1d70b8 100%);
+       color: white;
+       border-radius: 12px;
+       padding: 2rem;
+       box-shadow: 0 6px 15px rgba(15, 76, 129, 0.3);
+       position: relative;
+       overflow: hidden;
+   }
+
+   .current-patient-panel::before {
+       content: '\f0f1';
+       font-family: 'Font Awesome 6 Free';
+       font-weight: 900;
+       position: absolute;
+       right: -20px;
+       bottom: -20px;
+       font-size: 12rem;
+       opacity: 0.08;
+   }
+
+   .display-turno {
+       font-size: 3.5rem;
+       font-weight: 800;
+       letter-spacing: -1px;
+       line-height: 1;
+       color: #ecf3f9;
+       text-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+   }
+
+   .badge-waiting-count {
+       background-color: #e2e8f0;
+       color: var(--clinical-blue);
+       font-weight: 600;
+   }
+
+   .next-patient-box {
+       background-color: #eef2f7;
+       border-left: 4px solid var(--clinical-accent);
+       border-radius: 6px;
+   }
+
+   .table-hover tbody tr:hover {
+       background-color: #f1f5f9;
+   }
+
+   .btn-call {
+       background-color: var(--clinical-accent);
+       color: white;
+       transition: all 0.3s ease;
+   }
+
+   .btn-call:hover {
+       background-color: #218376;
+       color: white;
+       transform: translateY(-1px);
+   }

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gestión de Turnos - Laboratorio Clínico</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+
+</head>
+
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-clinical mb-4">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="#">
+                <i class="fa-solid fa-heart-pulse me-2 fs-3 text-info"></i>
+                <div>
+                    <span class="fw-bold d-block lh-1">LABSISTEM</span>
+                    <small style="font-size: 0.75rem; opacity: 0.8;">Gestión de Filas v1.0</small>
+                </div>
+            </a>
+            <span class="navbar-text text-white-50 ms-auto d-none d-md-block">
+                <i class="fa-regular fa-clock me-1"></i> Panel de Control Operativo
+            </span>
+        </div>
+    </nav>
+
+    <div class="container-fluid px-4">
+        <div class="row">
+
+            <div class="col-xl-3 col-lg-4">
+                <div class="card card-custom">
+                    <div class="card-header-custom d-flex align-items-center">
+                        <i class="fa-solid fa-user-plus me-2 text-primary"></i> Registro de Paciente
+                    </div>
+                    <div class="card-body p-4">
+                        <form id="formRegistroPaciente">
+                            <div class="mb-3">
+                                <label for="nombre" class="form-label fw-medium text-muted small">Nombre
+                                    Completo</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-end-0"><i
+                                            class="fa-regular fa-user text-muted"></i></span>
+                                    <input type="text" class="form-control bg-light border-start-0" id="nombre"
+                                        placeholder="Ej. Carlos Mendoza" required>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="edad" class="form-label fw-medium text-muted small">Edad</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-end-0"><i
+                                            class="fa-regular fa-calendar text-muted"></i></span>
+                                    <input type="number" class="form-control bg-light border-start-0" id="edad" min="0"
+                                        max="100" placeholder="Ej. 34" required>
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="tipoExamen" class="form-label fw-medium text-muted small">Tipo de
+                                    Examen</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-end-0"><i
+                                            class="fa-solid fa-vial text-muted"></i></span>
+                                    <select class="form-select bg-light border-start-0" id="tipoExamen" required>
+                                        <option value="" selected disabled>Seleccione un examen...</option>
+                                        <option value="Hemograma Completo">Hemograma Completo</option>
+                                        <option value="Perfil Lipídico">Perfil Lipídico</option>
+                                        <option value="Glucosa en Ayunas">Glucosa en Ayunas</option>
+                                        <option value="Examen de Orina">Examen de Orina</option>
+                                        <option value="Prueba PCR">Prueba PCR</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary w-100 py-2.5 fw-semibold shadow-sm">
+                                <i class="fa-solid fa-ticket me-1"></i> Asignar Turno
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-5 col-lg-8">
+                <div class="current-patient-panel mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="text-uppercase fw-bold tracking-wider opacity-75" style="font-size: 0.85rem;">En
+                            Atención Actual</span>
+                        <span class="badge bg-white text-success fw-bold px-2.5 py-1.5 rounded-pill shadow-sm">
+                            <i class="fa-solid fa-volume-high me-1 animate-pulse"></i> Con Voz Activa
+                        </span>
+                    </div>
+
+                    <div id="contenedorAtencionActual">
+                        <div class="row align-items-center">
+                            <div class="col-md-5 text-center text-md-start mb-3 mb-md-0">
+                                <span class="d-block text-white-50 small text-uppercase">Turno Número</span>
+                                <div class="display-turno" id="txtTurnoActual">---</div>
+                            </div>
+                            <div class="col-md-7 border-start border-white-10 ps-md-4">
+                                <h3 class="fw-bold mb-1 text-white text-truncate" id="txtNombreActual">---
+                                </h3>
+                                <p class="mb-2 text-white-50 d-flex align-items-center">
+                                    <i class="fa-solid fa-clipboard-list me-2"></i> <span
+                                        id="txtExamenActual">---</span>
+                                </p>
+                                <span class="badge bg-white bg-opacity-20 text-primary rounded-sm fw-medium"
+                                    id="txtEdadActual">---</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="card card-custom">
+                    <div class="card-body p-4">
+                        <div class="row align-items-center">
+                            <div class="col-md-6 mb-3 mb-md-0">
+                                <button id="btnLlamarSiguiente"
+                                    class="btn btn-call w-100 py-3 fw-bold shadow-sm d-flex align-items-center justify-content-center">
+                                    <i class="fa-solid fa-bullhorn me-2 fs-5"></i> LLAMAR SIGUIENTE
+                                </button>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="next-patient-box p-3">
+                                    <span class="text-muted d-block uppercase fw-semibold"
+                                        style="font-size: 0.75rem;">PRÓXIMO EN FILA:</span>
+                                    <span class="fw-bold text-dark text-truncate d-block d-none"
+                                        id="txtProximoPaciente">
+                                        <span class="badge bg-secondary me-1" id="txtTurnoProximo">T-006</span> <span
+                                            id="txtNombreProximo">Roberto Gómez</span>
+                                    </span>
+
+                                    <p class="listaVacia m-0">---</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card card-custom">
+                    <div class="card-header-custom d-flex justify-content-between align-items-center">
+                        <span><i class="fa-solid fa-clock-rotate-left text-secondary me-2"></i> Historial de
+                            Atendidos</span>
+                        <span class="badge bg-light text-muted border fw-normal">Sesión de hoy</span>
+                    </div>
+                    <div class="card-body p-0" style="max-height: 250px; overflow-y: auto;">
+                        <div class="table-responsive">
+                            <table class="table table-align-middle mb-0">
+                                <thead class="table-light sticky-top" style="font-size: 0.85rem;">
+                                    <tr>
+                                        <th class="ps-4">Turno</th>
+                                        <th>Paciente</th>
+                                        <th>Estudio</th>
+                                        <th class="text-end pe-4">Estado</th>
+                                    </tr>
+                                </thead>
+                                <tbody style="font-size: 0.9rem;" id="tablaHistorial">
+
+                                </tbody>
+
+                            </table>
+                            <h4 class="text-center my-5" id="atendidos">Sin pacientes Atendidos</h4>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-4 col-lg-12">
+                <div class="card card-custom">
+                    <div class="card-header-custom d-flex justify-content-between align-items-center">
+                        <div class="d-flex align-items-center">
+                            <i class="fa-solid fa-users text-warning me-2"></i>
+                            <span>Pacientes en Espera</span>
+                        </div>
+                        <span class="badge badge-waiting-count px-3 py-2 rounded-pill fs-7" id="contadorEspera">
+                            0 en espera
+                        </span>
+                    </div>
+                    <div class="card-body p-0" style="max-height: 600px; overflow-y: auto;">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="table-light sticky-top" style="font-size: 0.85rem;">
+                                    <tr>
+                                        <th class="ps-4">Turno</th>
+                                        <th>Paciente / Info</th>
+                                        <th>Examen</th>
+                                        <th class="text-center pe-4">Acción</th>
+                                    </tr>
+                                </thead>
+                                <tbody style="font-size: 0.9rem;" id="tablaColaEspera">
+                                </tbody>
+                            </table>
+
+                            <h4 class="text-center my-5" id="mensaje">Sin pacientes registrados</h4>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>
